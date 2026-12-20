@@ -60,28 +60,72 @@ Using real audio levels instead of media-session status is what lets it ignore t
 To reset everything to defaults, exit the app and delete `settings.json`.
 
 ## Build from source
-
+ 
 **Prerequisites**
-
+ 
 - Visual Studio with the **.NET desktop development** workload, or the .NET 10 SDK
 - Windows SDK **10.0.19041.0** (Visual Studio Installer → Individual components → *Windows 10 SDK (10.0.19041.0)*)
-
+ 
 **Run**
-
+ 
+```
+git clone https://github.com/<your-username>/spotifyAutoPause.git
+cd spotifyAutoPause
+dotnet run --project spotifyAutoPause
+```
+ 
+Or open the solution in Visual Studio and press **F5**.
+ 
+> In Debug builds the close button quits the app. In Release builds it hides the window to the tray.
+ 
+**Publish a standalone build**
+ 
+```
+dotnet publish spotifyAutoPause -c Release
+```
+ 
+The output is a self-contained single-file `.exe`, so end users do not need .NET installed.
+ 
+**Build the installer**
+ 
+1. Install [Inno Setup](https://jrsoftware.org/isinfo.php).
+2. Open `installer/SpotifyAutoPause.iss`, check that `PublishDir` points at your publish folder, and press **Compile**.
+3. The installer is written to `installer/Output/`.
+ 
+## Project structure
+ 
+```
+spotifyAutoPause/
+├── Program.cs               Entry point, single-instance handling
+├── MainForm.cs              Window, tray icon, app list, settings
+├── ToggleSwitch.cs          Custom animated on/off switch control
+└── Services/
+    ├── AudioService.cs      Reads per-app audio activity (NAudio)
+    └── SpotifyService.cs    Pauses/resumes Spotify (Windows media controls)
+installer/
+└── SpotifyAutoPause.iss     Inno Setup script
+```
+ 
 ## Troubleshooting
-
+ 
 **An app isn't in the list.**
 Apps only appear once they have an audio session, which usually means after they have played sound once. Saved apps stay in the list afterwards.
-
+ 
 **Spotify doesn't pause.**
 Make sure Spotify is running, the app's switch is on, and the app is really playing sound (its status should say "Playing sound"). Only the default playback device is monitored.
-
+ 
 **Browser tabs are grouped together.**
 Apps are identified by process name, so every window of a browser shares one switch.
+ 
+**Build error: Windows SDK / `Platform.xml` not found.**
+Install the Windows 10 SDK (10.0.19041.0) from the Visual Studio Installer, then delete the `bin` and `obj` folders and rebuild.
+ 
+**"File is locked" error when building.**
+An old copy is still running in the tray. Right-click its tray icon and choose **Exit**.
 
-
+ 
 ## Known limitations
-
+ 
 - Only the default playback device is monitored.
 - An app counts as "playing" when its peak level is above a small threshold, so very quiet audio may be missed.
 - Apps are matched by process name, not by individual window or tab.
