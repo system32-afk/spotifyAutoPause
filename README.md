@@ -69,7 +69,7 @@ To reset everything to defaults, exit the app and delete `settings.json`.
 **Run**
  
 ```
-git clone https://github.com/<your-username>/spotifyAutoPause.git
+git clone https://github.com/system32-afk/spotifyAutoPause.git
 cd spotifyAutoPause
 dotnet run --project spotifyAutoPause
 ```
